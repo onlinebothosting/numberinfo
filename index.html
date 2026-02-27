@@ -1,1 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumLook · Advanced Mobile Detail Finder</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
 
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 30%, #1a1f2e, #0b0d17);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .glass-card {
+            width: 100%;
+            max-width: 1300px;
+            background: rgba(20, 25, 40, 0.7);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(90, 140, 255, 0.2);
+            border-radius: 3rem;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(120, 180, 255, 0.1) inset;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #ffffff, #b0c8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        h1 i {
+            background: linear-gradient(135deg, #4b7aff, #7a5cff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2.6rem;
+        }
+
+        .subhead {
+            color: #9aa8c9;
+            font-size: 1rem;
+            font-weight: 400;
+            margin-bottom: 2.5rem;
+            border-left: 3px solid #3b5bdb;
+            padding-left: 1.2rem;
+            background: linear-gradient(90deg, rgba(59, 91, 219, 0.2), transparent);
+        }
+
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            flex: 1 1 300px;
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #5f7dcd;
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+            background: rgba(10, 15, 28, 0.7);
+            border: 2px solid #27334e;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #f0f4ff;
+            outline: none;
+            transition: all 0.25s;
+            letter-spacing: 0.3px;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #4f7cff;
+            box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.25);
+            background: rgba(15, 22, 40, 0.9);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #4b5a7a;
+            font-weight: 400;
+        }
+
+        .search-btn {
+            background: linear-gradient(145deg, #264bbe, #1d3aa8);
+            border: none;
+            border-radius: 3rem;
+            padding: 1.2rem 2.8rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 20px rgba(33, 66, 207, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(45, 85, 255, 0.6);
+            background: linear-gradient(145deg, #2b51d0, #2142b5);
+        }
+
+        .search-btn i {
+            font-size: 1.2rem;
+        }
+
+        .status-area {
+            min-height: 70px;
+            margin: 1rem 0 1.8rem 0;
+        }
+
+        .loader {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(0, 20, 50, 0.5);
+            padding: 0.8rem 2rem;
+            border-radius: 4rem;
+            border: 1px solid #2f4168;
+        }
+
+        .loader i {
+            font-size: 1.5rem;
+            color: #6c8cff;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .error-banner {
+            background: rgba(255, 80, 80, 0.15);
+            border-left: 5px solid #ff5e7c;
+            padding: 1.3rem 2rem;
+            border-radius: 2rem;
+            color: #ffb7c5;
+            font-weight: 500;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .error-banner i { font-size: 1.8rem; color: #ff6b8b; }
+
+        /* results grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.8rem;
+            margin-top: 2.2rem;
+        }
+
+        .record-card {
+            background: rgba(16, 22, 38, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(72, 120, 255, 0.25);
+            border-radius: 2.5rem;
+            padding: 1.8rem 1.8rem 1.8rem 2.2rem;
+            transition: 0.2s;
+            box-shadow: 0 15px 30px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .record-card:hover {
+            transform: translateY(-6px);
+            border-color: #4f7cff;
+            box-shadow: 0 25px 40px -10px #1a2c6b;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            border-bottom: 2px dashed #2b3d62;
+            padding-bottom: 0.8rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #b3ceff;
+        }
+
+        .badge-id {
+            background: #28344e;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #a2b9f0;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 0.9rem;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .detail-icon {
+            width: 2rem;
+            color: #617bcf;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .detail-content {
+            flex: 1;
+            color: #d3e0ff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #8da4e5;
+            margin-right: 0.6rem;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: #5f7bbf;
+            margin-left: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover {
+            color: #a6c1ff;
+            transform: scale(1.15);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #7485b5;
+            font-size: 1.2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3rem;
+        }
+
+        .footer-note {
+            margin-top: 3rem;
+            text-align: center;
+            color: #4c5d87;
+            font-size: 0.9rem;
+            border-top: 1px solid #263155;
+            padding-top: 2rem;
+        }
+
+        .footer-note i {
+            color: #5d7dd6;
+        }
+
+        /* sample data watermark (only shown when api fails) */
+        .demo-warning {
+            background: rgba(255, 220, 100, 0.12);
+            border-radius: 4rem;
+            padding: 0.8rem 2rem;
+            display: inline-block;
+            color: #ffd966;
+            border: 1px solid #665d30;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <h1>
+                <i class="fa-solid fa-magnifying-glass"></i> 
+                Num<span style="font-weight: 300; color: #aac3ff;">Look</span>
+            </h1>
+            <div class="subhead">deep mobile intelligence · one click away</div>
+        </div>
+
+        <div class="search-container">
+            <div class="input-wrapper">
+                <i class="fa-solid fa-phone"></i>
+                <input type="text" id="mobileInput" placeholder="Enter 10-digit mobile number" value="9876543210">
+            </div>
+            <button class="search-btn" id="searchBtn">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> 
+                <span>Fetch details</span>
+            </button>
+        </div>
+
+        <!-- dynamic status / loader / error / demo hint -->
+        <div id="statusArea" class="status-area"></div>
+
+        <!-- results container -->
+        <div id="resultsContainer"></div>
+
+        <div class="footer-note">
+            <i class="fa-regular fa-compass"></i>  data refreshed · secure & encrypted 
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const mobileInput = document.getElementById('mobileInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const statusArea = document.getElementById('statusArea');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            // ---------- sample dataset (when API fails / demo) ----------
+            const SAMPLE_DATA = {
+                "success": true,
+                "data": [
+                    {
+                        "id": 92136868,
+                        "mobile": "9876543210",
+                        "name": "Dev Jyoti Roy",
+                        "father_name": "Salil Kumar Roy",
+                        "address": "Tower 9 Flat 1506 Lotus Boulevard Noida Sector 100 Noida Gautam Buddha Nagar Uttar Pradesh 201301",
+                        "alt_mobile": "",
+                        "circle": "AIRTEL DELHI",
+                        "id_number": "",
+                        "email": "devjroy@gmail com"
+                    },
+                    {
+                        "id": 886553666165,
+                        "mobile": "9876543210",
+                        "name": "MR. DEEPAK MEHTA",
+                        "father_name": "CHANDER PRAKASH MEHTA",
+                        "address": "D71 KAMLA NAGAR KAMLA NAGAR NORTH DELHI DELHI DELHI 110007",
+                        "alt_mobile": "9999400000",
+                        "circle": "Delhi Voda",
+                        "id_number": "886553666165",
+                        "email": ""
+                    },
+                    {
+                        "id": 8337007000,
+                        "mobile": "9876543210",
+                        "name": "VODAFONE KOLKATA",
+                        "father_name": "9836307000",
+                        "address": "FARAH SHAZIA QAISER ALAM 8/2/1B DR BIRESH GUHA STREET CIRCUS AVENUE KOLKATA West Bengal 700017",
+                        "alt_mobile": "",
+                        "circle": "KOLKATA",
+                        "id_number": "8337007000",
+                        "email": ""
+                    }
+                ]
+            };
+
+            // ---------- helper: render records ----------
+            function renderRecords(records) {
+                if (!records || records.length === 0) {
+                    return `<div class="empty-state"><i class="fa-regular fa-face-frown" style="font-size:2rem; margin-bottom:1rem; display:block;"></i>No entries found for this number</div>`;
+                }
+
+                let html = '<div class="results-grid">';
+                records.forEach((rec, idx) => {
+                    const name = rec.name || '—';
+                    const father = rec.father_name || '—';
+                    const address = rec.address || '—';
+                    const alt = rec.alt_mobile || '—';
+                    const circle = rec.circle || '—';
+                    const idNum = rec.id_number || '—';
+                    const email = rec.email || '—';
+                    const mobile = rec.mobile || '—';
+                    const recordId = rec.id || idx;
+
+                    html += `
+                        <div class="record-card">
+                            <div class="card-header">
+                                <h3><i class="fa-regular fa-user" style="margin-right:0.6rem;"></i>${name.substring(0,24)}${name.length>24?'…':''}</h3>
+                                <span class="badge-id">ID: ${recordId}</span>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-solid fa-phone"></i></div>
+                                <div class="detail-content"><span class="detail-label">Mobile</span> ${mobile}</div>
+                                <button class="copy-btn" onclick="copyText('${mobile}')"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-solid fa-user-tie"></i></div>
+                                <div class="detail-content"><span class="detail-label">Father</span> ${father}</div>
+                                <button class="copy-btn" onclick="copyText('${father}')"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-solid fa-location-dot"></i></div>
+                                <div class="detail-content"><span class="detail-label">Address</span> ${address}</div>
+                                <button class="copy-btn" onclick="copyText('${address}')"><i class="fa-regular fa-copy"></i></button>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+                                <div class="detail-content"><span class="detail-label">Circle</span> ${circle}</div>
+                            </div>
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-regular fa-id-card"></i></div>
+                                <div class="detail-content"><span class="detail-label">ID/Alt</span> ${alt} ${idNum !== alt ? ' · ' + idNum : ''}</div>
+                            </div>
+                            ${email !== '—' && email !== '' ? `
+                            <div class="detail-row">
+                                <div class="detail-icon"><i class="fa-regular fa-envelope"></i></div>
+                                <div class="detail-content"><span class="detail-label">Email</span> ${email}</div>
+                                <button class="copy-btn" onclick="copyText('${email}')"><i class="fa-regular fa-copy"></i></button>
+                            </div>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                return html;
+            }
+
+            // global copy function (attached to window)
+            window.copyText = function(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Copied to clipboard');
+                }).catch(() => alert('Copy failed'));
+            };
+
+            // ---------- fetch from API ----------
+            async function fetchNumberDetails(number) {
+                const apiKey = '20615c0301d008cb1551162994a467e20c4122e65f148dab1cdd24e44b2';
+                const url = `https://apix.onrender.com/api/lookup?num=${encodeURIComponent(number)}&apikey=${apiKey}`;
+
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        // throw with status to handle specifically 503 etc.
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const json = await response.json();
+                    return { success: true, data: json.data || [], raw: json };
+                } catch (error) {
+                    return { success: false, error: error.message };
+                }
+            }
+
+            // ---------- update UI with loading / results / error ----------
+            async function performSearch() {
+                const number = mobileInput.value.trim();
+                if (!number || !/^\d{10}$/.test(number)) {
+                    statusArea.innerHTML = `<div class="error-banner"><i class="fa-regular fa-circle-exclamation"></i> Please enter a valid 10-digit mobile number</div>`;
+                    resultsContainer.innerHTML = '';
+                    return;
+                }
+
+                // show loader
+                statusArea.innerHTML = `<div class="loader"><i class="fa-solid fa-spinner"></i> contacting deep database ...</div>`;
+                resultsContainer.innerHTML = '';
+
+                const result = await fetchNumberDetails(number);
+
+                // if API fails (503 or any other), show demo hint + sample data
+                if (!result.success) {
+                    console.warn('API error, using demo data', result.error);
+                    statusArea.innerHTML = `
+                        <div class="demo-warning">
+                            <i class="fa-regular fa-flask"></i> API unavailable (${result.error}) — showing preview data
+                        </div>`;
+                    // use sample records – filter by mobile? sample contains same number 9876543210
+                    const sampleRecords = SAMPLE_DATA.data.filter(r => r.mobile === number);
+                    if (sampleRecords.length === 0) {
+                        // fallback: show all sample
+                        resultsContainer.innerHTML = renderRecords(SAMPLE_DATA.data);
+                    } else {
+                        resultsContainer.innerHTML = renderRecords(sampleRecords);
+                    }
+                    return;
+                }
+
+                // success: API returned data (even empty array)
+                const records = result.data || [];
+                statusArea.innerHTML = ''; // clear status
+                resultsContainer.innerHTML = renderRecords(records);
+            }
+
+            // ---------- event listeners ----------
+            searchBtn.addEventListener('click', performSearch);
+            mobileInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+
+            // optional: load default on page start (show sample or real if api works)
+            (async function initialLoad() {
+                // try to fetch, but if fails show demo gracefully
+                mobileInput.value = '9876543210';
+                await performSearch();  // will use the same logic
+            })();
+        })();
+    </script>
+</body>
+</html>
